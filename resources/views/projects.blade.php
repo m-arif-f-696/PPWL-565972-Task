@@ -20,9 +20,9 @@
         <div>
           <h2 class="text-3xl font-bold text-stone-900 mb-8">Proyek</h2>
         </div>
-        <div>
+        {{-- <div>
           <a href="{{ route('projects.dashboard') }}" class="nav-link-btn border border-stone-300 text-stone-600 px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors">Dashboard</a>
-        </div>
+        </div> --}}
       </div>
       
       @if($projects->isEmpty())

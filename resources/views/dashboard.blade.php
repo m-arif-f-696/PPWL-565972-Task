@@ -17,7 +17,7 @@
       <div class="flex items-center justify-between mb-8">
         <h2 class="text-3xl font-bold text-stone-900">Dashboard</h2>
         <div class="flex gap-2">
-          <a href="{{ route('projects.create') }}" class="nav-link-btn bg-stone-900 text-white px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Tambah Proyek</a>
+          <a href="{{ route('dashboard.projects.form') }}" class="nav-link-btn bg-stone-900 text-white px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Tambah Proyek</a>
           <a href="{{ route('projects.index') }}"
            class="nav-link-btn border border-stone-300 text-stone-600 px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors">
           ← Kembali ke Proyek
@@ -46,7 +46,7 @@
                   @endforeach
                 </div>
                 <div class="flex gap-2 pt-3 border-t border-stone-100">
-                  <form action="{{ route('projects.unpublish', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Unpublish Proyek" data-confirm-message="Apakah anda yakin ingin mengunpublish proyek {{ $project->title }}?">
+                  <form action="{{ route('dashboard.projects.unpublish', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Unpublish Proyek" data-confirm-message="Apakah anda yakin ingin mengunpublish proyek {{ $project->title }}?">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="text-sm text-amber-600 border border-amber-200 px-3 py-1.5 rounded-md hover:bg-amber-50 transition-colors">
@@ -85,7 +85,7 @@
                   @endforeach
                 </div>
                 <div class="flex gap-2 pt-3 border-t border-stone-100">
-                  <form action="{{ route('projects.publish', $project->id) }}" method="POST">
+                  <form action="{{ route('dashboard.projects.publish', $project->id) }}" method="POST">
                     @csrf
                     @method('PATCH')
                     <button type="submit"
@@ -93,11 +93,11 @@
                       Publish
                     </button>
                   </form>
-                  <a href="{{ route('projects.edit', $project->id) }}"
+                  <a href="{{ route('dashboard.projects.edit', $project->id) }}"
                      class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
                     Edit
                   </a>
-                  <form action="{{ route('projects.destroy', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }}?">
+                  <form action="{{ route('dashboard.projects.destroy', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }}?">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
@@ -137,7 +137,7 @@
                   @endforeach
                 </div>
                 <div class="flex gap-2 pt-3 border-t border-stone-200">
-                  <form action="{{ route('projects.restore', $project->id) }}" method="POST">
+                  <form action="{{ route('dashboard.projects.restore', $project->id) }}" method="POST">
                     @csrf
                     <button type="submit"
                             class="text-sm text-stone-700 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors inline-flex items-center gap-1.5">
@@ -148,7 +148,7 @@
                     </button>
                   </form>
 
-                  <form action="{{ route('projects.forceDelete', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek Permanen" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }} secara permanen?">
+                  <form action="{{ route('dashboard.projects.forceDelete', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek Permanen" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }} secara permanen?">
                     @csrf
                     @method('DELETE')
                     <button type="submit"

@@ -9,7 +9,7 @@
   <h2 class="text-3xl font-bold text-stone-900 mb-2">Tambah Proyek</h2>
   <p class="text-stone-500 mb-8">Isi detail proyek yang ingin ditambahkan ke halaman Projects.</p>
 
-  <form action="{{ isset($project) ? route('projects.update', $project->id) : route('projects.store') }}" method="POST" class="max-w-xl space-y-6">
+  <form action="{{ isset($project) ? route('dashboard.projects.update', $project->id) : route('dashboard.projects.store') }}" method="POST" class="max-w-xl space-y-6">
     @csrf
     @if(isset($project))
       @method('PUT')
@@ -76,7 +76,7 @@
       >
         Simpan Proyek
       </button>
-      <a href="{{ route('projects.dashboard') }}"
+      <a href="{{ route('dashboard.index') }}"
         class="nav-link-btn border border-stone-300 px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors"
       >
         Batal

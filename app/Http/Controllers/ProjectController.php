@@ -42,7 +42,7 @@ class ProjectController extends Controller
 
         Project::create($request->all());
 
-        return redirect()->route('projects.dashboard')
+        return redirect()->route('dashboard')
             ->with('success', 'Project created successfully.');
     }
 
@@ -95,7 +95,7 @@ class ProjectController extends Controller
         $project = Project::findOrFail($id);
         $project->delete();
 
-        return redirect()->route('projects.dashboard')
+        return redirect()->route('dashboard.index')
             ->with('success', 'Project deleted successfully.');
     }
 
@@ -111,14 +111,14 @@ class ProjectController extends Controller
     public function restore($id){
         $project = Project::onlyTrashed()->where('id', $id)->first();
         $project->restore();
-        return redirect()->route('projects.dashboard')
+        return redirect()->route('dashboard.index')
             ->with('success', 'Project restored successfully.');
     }
 
     public function forceDelete($id){
         $project = Project::onlyTrashed()->where('id', $id)->first();
         $project->forceDelete();
-        return redirect()->route('projects.dashboard')
+        return redirect()->route('dashboard.index')
             ->with('success', 'Project deleted successfully.');
     }
 
@@ -134,7 +134,7 @@ class ProjectController extends Controller
         $project = Project::published()->where('id', $id)->first();
         $project->status = 'draft';
         $project->save();
-        return redirect()->route('projects.dashboard')
+        return redirect()->route('dashboard.index')
             ->with('success', 'Project unpublished successfully.');
     }
 

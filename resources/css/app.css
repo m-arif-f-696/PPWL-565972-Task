@@ -1,27 +1,3 @@
-@import "tailwindcss";
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-
-@theme {
-    --font-sans:
-        "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-        "Noto Color Emoji";
-}
-.nav-link.active {
-    color: #111827;
-    border-bottom: 2px solid #111827;
-}
-
-@keyframes progressGrow {
-    from {
-        width: 0%;
-    }
-    to {
-        width: 100%;
-    }
-}
-.progress-bar-grow {
-    animation: progressGrow 5s linear forwards;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
