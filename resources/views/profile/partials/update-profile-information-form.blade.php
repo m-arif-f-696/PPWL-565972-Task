@@ -13,9 +13,28 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-6">
         @csrf
         @method('patch')
+
+        <div>
+            <label for="photo" class="block text-sm font-medium text-stone-700 mb-1.5">Foto Profil</label>
+            <div class="flex items-center gap-4">
+                <img id="photo-preview" alt="Foto profil"
+                     @if ($user->photo) src="{{ asset('storage/' . $user->photo) }}" @endif
+                     class="w-16 h-16 rounded-full object-cover border border-stone-200 {{ $user->photo ? '' : 'hidden' }}">
+                <div id="photo-fallback"
+                     class="w-16 h-16 rounded-full bg-stone-200 text-stone-600 items-center justify-center text-xl font-semibold {{ $user->photo ? 'hidden' : 'flex' }}">
+                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                </div>
+
+                <input type="file" id="photo" name="photo" accept="image/*"
+                       onchange="const f=this.files[0]; if(f){const p=document.getElementById('photo-preview'); p.src=URL.createObjectURL(f); p.classList.remove('hidden'); document.getElementById('photo-fallback').classList.add('hidden');}"
+                       class="block text-sm text-stone-600 file:mr-3 file:border-0 file:bg-stone-900 file:text-white file:px-4 file:py-2 file:rounded-md file:text-sm file:font-medium file:cursor-pointer hover:file:bg-stone-700">
+            </div>
+            <p class="text-xs text-stone-400 mt-1.5">JPG, PNG, atau WEBP. Maks 2 MB, minimal 200×200 px.</p>
+            @error('photo') <p class="text-sm text-red-600 mt-1.5">{{ $message }}</p> @enderror
+        </div>
 
         <div>
             <x-input-label for="name" :value="__('Name')" />

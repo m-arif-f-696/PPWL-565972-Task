@@ -17,14 +17,107 @@
       <div class="flex items-center justify-between mb-8">
         <h2 class="text-3xl font-bold text-stone-900">Dashboard</h2>
         <div class="flex gap-2">
-          <a href="{{ route('dashboard.projects.form') }}" class="nav-link-btn bg-stone-900 text-white px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">Tambah Proyek</a>
+          <a href="{{ route('projects.create') }}" class="nav-link-btn bg-stone-900 text-white px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">+ Tambah Proyek</a>
           <a href="{{ route('projects.index') }}"
-           class="nav-link-btn border border-stone-300 text-stone-600 px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors">
-          ← Kembali ke Proyek
+             class="nav-link-btn border border-stone-300 text-stone-600 px-5 py-2.5 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors">
+            ← Kembali ke Proyek
           </a>
         </div>
       </div>
-      @include('partials.page', ['options' => $options, 'perPage' => $perPage])
+
+      {{-- Statistik --}}
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <x-stat-card label="Total Proyek" :value="$totalProjects"
+                     :hint="$totalPublished . ' published + ' . $totalDrafts . ' draft'" />
+        <x-stat-card label="Published" :value="$totalPublished" color="text-green-600" />
+        <x-stat-card label="Draft" :value="$totalDrafts" color="text-amber-600" />
+        <x-stat-card label="Kategori" :value="$totalCategories" />
+        <x-stat-card label="Teknologi" :value="$totalTechnologies" />
+        <x-stat-card label="Skill" :value="$totalSkills" />
+      </div>
+
+      {{-- Proyek terbaru --}}
+      <div class="border border-stone-200 rounded-lg bg-white p-5 mb-6">
+        <h3 class="font-semibold text-stone-900 mb-4">5 Proyek Terbaru</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-stone-500 border-b border-stone-200">
+                <th class="py-2 pr-4 font-medium">Judul</th>
+                <th class="py-2 pr-4 font-medium">Kategori</th>
+                <th class="py-2 pr-4 font-medium">Status</th>
+                <th class="py-2 font-medium text-right">Dibuat</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              @forelse ($latestProjects as $item)
+                <tr>
+                  <td class="py-2.5 pr-4 text-stone-900">
+                    <a href="{{ route('projects.detail', $item) }}" class="hover:underline font-medium">
+                      {{ $item->title }}
+                    </a>
+                  </td>
+                  <td class="py-2.5 pr-4 text-stone-600">{{ $item->category->name ?? '-' }}</td>
+                  <td class="py-2.5 pr-4">
+                    <span class="text-xs px-2 py-0.5 rounded-full {{ $item->status === 'published' ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600' }}">
+                      {{ $item->status === 'published' ? 'Published' : 'Draft' }}
+                    </span>
+                  </td>
+                  <td class="py-2.5 text-right text-stone-500 whitespace-nowrap">{{ $item->created_at->format('d M Y') }}</td>
+                </tr>
+              @empty
+                <tr><td colspan="4" class="py-4 text-stone-400">Belum ada proyek.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {{-- Skill teratas + proyek per kategori --}}
+      <div class="grid md:grid-cols-2 gap-6 mb-12">
+        <div class="border border-stone-200 rounded-lg bg-white p-5">
+          <h3 class="font-semibold text-stone-900 mb-4">Skill Teratas</h3>
+          <ul class="space-y-3">
+            @forelse ($topSkills as $skill)
+              <li>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-stone-700">{{ $skill->name }}</span>
+                  <span class="text-stone-400">{{ $skill->level }}%</span>
+                </div>
+                <div class="h-1.5 bg-stone-100 rounded-full">
+                  <div class="h-1.5 bg-stone-900 rounded-full" style="width: {{ $skill->level }}%"></div>
+                </div>
+              </li>
+            @empty
+              <li class="text-sm text-stone-400">Belum ada skill.</li>
+            @endforelse
+          </ul>
+        </div>
+
+        <div class="border border-stone-200 rounded-lg bg-white p-5">
+          <h3 class="font-semibold text-stone-900 mb-4">Proyek per Kategori</h3>
+          @php $maxCount = max($categories->max('projects_count') ?? 0, 1); @endphp
+          <ul class="space-y-3">
+            @forelse ($categories as $category)
+              <li>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-stone-700">{{ $category->name }}</span>
+                  <span class="text-stone-400">{{ $category->projects_count }}</span>
+                </div>
+                <div class="h-1.5 bg-stone-100 rounded-full">
+                  <div class="h-1.5 bg-stone-900 rounded-full" style="width: {{ ($category->projects_count / $maxCount) * 100 }}%"></div>
+                </div>
+              </li>
+            @empty
+              <li class="text-sm text-stone-400">Belum ada kategori.</li>
+            @endforelse
+          </ul>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        @include('partials.page', ['options' => $options, 'perPage' => $perPage])
+      </div>
 
       {{-- Published --}}
       <div class="mb-12">
@@ -34,23 +127,50 @@
         @else
           <div class="grid sm:grid-cols-2 gap-6">
             @foreach ($published as $project)
-              <div class="border border-stone-200 rounded-lg p-5 bg-white">
-                <div class="flex items-center gap-2 mb-1">
-                  <h4 class="font-semibold text-stone-900">{{ $project->title }}</h4>
-                  <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Published</span>
+              <div class="border border-stone-200 rounded-lg p-5 bg-white flex flex-col justify-between">
+                <div>
+                  @if ($project->thumbnail)
+                    <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="{{ $project->title }}"
+                         class="w-full aspect-video object-cover rounded-md border border-stone-200 mb-3">
+                  @endif
+
+                  <div class="flex items-center gap-2 mb-1">
+                    <h4 class="font-semibold text-stone-900">
+                      <a href="{{ route('projects.detail', $project) }}" class="hover:underline">{{ $project->title }}</a>
+                    </h4>
+                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Published</span>
+                  </div>
+                  <p class="text-sm text-stone-600 mb-3">{{ $project->description }}</p>
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    @if ($project->tech)
+                      @foreach (array_filter(array_map('trim', explode(',', $project->tech))) as $tech)
+                        <span class="text-xs bg-stone-100 text-stone-600 px-2 py-1 rounded">{{ $tech }}</span>
+                      @endforeach
+                    @endif
+                  </div>
                 </div>
-                <p class="text-sm text-stone-600 mb-3">{{ $project->description }}</p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  @foreach (explode(',', $project->tech) as $tech)
-                    <span class="text-xs bg-stone-100 text-stone-600 px-2 py-1 rounded">{{ trim($tech) }}</span>
-                  @endforeach
-                </div>
-                <div class="flex gap-2 pt-3 border-t border-stone-100">
+
+                <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+                  <a href="{{ route('projects.gallery.index', $project) }}"
+                     class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
+                    Gallery
+                  </a>
+                  <a href="{{ route('projects.edit', $project) }}"
+                     class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
+                    Edit
+                  </a>
                   <form action="{{ route('dashboard.projects.unpublish', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Unpublish Proyek" data-confirm-message="Apakah anda yakin ingin mengunpublish proyek {{ $project->title }}?">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="text-sm text-amber-600 border border-amber-200 px-3 py-1.5 rounded-md hover:bg-amber-50 transition-colors">
                       Unpublish
+                    </button>
+                  </form>
+                  <form action="{{ route('projects.destroy', $project) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }}?">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-sm text-red-600 border border-red-200 px-3 py-1.5 rounded-md hover:bg-red-50 transition-colors">
+                      Delete
                     </button>
                   </form>
                 </div>
@@ -73,18 +193,36 @@
         @else
           <div class="grid sm:grid-cols-2 gap-6">
             @foreach ($drafts as $project)
-              <div class="border border-stone-200 rounded-lg p-5 bg-white">
-                <div class="flex items-center gap-2 mb-1">
-                  <h4 class="font-semibold text-stone-900">{{ $project->title }}</h4>
-                  <span class="text-xs bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">Draft</span>
+              <div class="border border-stone-200 rounded-lg p-5 bg-white flex flex-col justify-between">
+                <div>
+                  @if ($project->thumbnail)
+                    <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="{{ $project->title }}"
+                         class="w-full aspect-video object-cover rounded-md border border-stone-200 mb-3">
+                  @endif
+
+                  <div class="flex items-center gap-2 mb-1">
+                    <h4 class="font-semibold text-stone-900">{{ $project->title }}</h4>
+                    <span class="text-xs bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">Draft</span>
+                  </div>
+                  <p class="text-sm text-stone-600 mb-3">{{ $project->description }}</p>
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    @if ($project->tech)
+                      @foreach (array_filter(array_map('trim', explode(',', $project->tech))) as $tech)
+                        <span class="text-xs bg-stone-100 text-stone-600 px-2 py-1 rounded">{{ $tech }}</span>
+                      @endforeach
+                    @endif
+                  </div>
                 </div>
-                <p class="text-sm text-stone-600 mb-3">{{ $project->description }}</p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  @foreach (explode(',', $project->tech) as $tech)
-                    <span class="text-xs bg-stone-100 text-stone-600 px-2 py-1 rounded">{{ trim($tech) }}</span>
-                  @endforeach
-                </div>
-                <div class="flex gap-2 pt-3 border-t border-stone-100">
+
+                <div class="flex flex-wrap gap-2 pt-3 border-t border-stone-100">
+                  <a href="{{ route('projects.gallery.index', $project) }}"
+                     class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
+                    Gallery
+                  </a>
+                  <a href="{{ route('projects.edit', $project) }}"
+                     class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
+                    Edit
+                  </a>
                   <form action="{{ route('dashboard.projects.publish', $project->id) }}" method="POST">
                     @csrf
                     @method('PATCH')
@@ -93,11 +231,7 @@
                       Publish
                     </button>
                   </form>
-                  <a href="{{ route('dashboard.projects.edit', $project->id) }}"
-                     class="text-sm text-stone-600 border border-stone-300 px-3 py-1.5 rounded-md hover:bg-stone-100 transition-colors">
-                    Edit
-                  </a>
-                  <form action="{{ route('dashboard.projects.destroy', $project->id) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }}?">
+                  <form action="{{ route('projects.destroy', $project) }}" method="POST" data-confirm-modal data-confirm-title="Hapus Proyek" data-confirm-message="Apakah anda yakin ingin menghapus proyek {{ $project->title }}?">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
@@ -132,9 +266,11 @@
                 </div>
                 <p class="text-sm text-stone-500 mb-3">{{ $project->description }}</p>
                 <div class="flex flex-wrap gap-2 mb-4">
-                  @foreach (explode(',', $project->tech) as $tech)
-                    <span class="text-xs bg-stone-200 text-stone-500 px-2 py-1 rounded">{{ trim($tech) }}</span>
-                  @endforeach
+                  @if ($project->tech)
+                    @foreach (array_filter(array_map('trim', explode(',', $project->tech))) as $tech)
+                      <span class="text-xs bg-stone-200 text-stone-500 px-2 py-1 rounded">{{ $tech }}</span>
+                    @endforeach
+                  @endif
                 </div>
                 <div class="flex gap-2 pt-3 border-t border-stone-200">
                   <form action="{{ route('dashboard.projects.restore', $project->id) }}" method="POST">
@@ -170,51 +306,5 @@
 @endsection
 
 @push('scripts')
-<script>
-    // modal delete
-    const modal = document.getElementById('confirm-modal');
-    const modalOverlay = document.getElementById('confirm-overlay');
-    const closeBtn = document.getElementById('confirm-cancel');
-    const deleteBtn = document.getElementById('confirm-delete');
-    const modalTitle = document.getElementById('modal-title');
-    const modalMessage = document.getElementById('modal-message');
-    let formData = null;
-
-    function openModal(formDataValue){
-        if(!modal) return;
-        formData = formDataValue;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        modalTitle.textContent = formDataValue.dataset.confirmTitle || 'Konfirmasi';
-        modalMessage.textContent = formDataValue.dataset.confirmMessage || 'Apakah anda yakin ingin melanjutkan?';
-        
-    }
-
-    function closeModal(){
-        if(!modal) return;
-        formData = null;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        modalTitle.textContent = 'Konfirmasi';
-        modalMessage.textContent = 'Apakah anda yakin ingin melanjutkan?';
-    }
-
-    document.querySelectorAll('[data-confirm-modal]').forEach(form => {
-      form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            openModal(form);
-        });
-    });
-
-    closeBtn.addEventListener('click', closeModal);
-    modalOverlay.addEventListener('click', closeModal);
-
-    deleteBtn.addEventListener('click', () => {
-        if(formData){
-            formData.submit();
-        }else{
-            closeModal();
-        }
-    });
-</script>
+  @include('partials.confirm-script')
 @endpush
