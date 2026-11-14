@@ -115,6 +115,35 @@
         </div>
       </div>
 
+      {{-- Search & Filter Status --}}
+      <form action="{{ route('dashboard.index') }}" method="GET"
+          class="flex flex-col sm:flex-row items-center gap-3 mb-6 w-full">
+          <div class="relative flex-1 w-full sm:w-auto">
+              <input type="text" name="search" placeholder="Cari proyek..." value="{{ request('search') }}"
+                  class="w-full border border-stone-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-400">
+          </div>
+
+          <select name="status" onchange="this.form.submit()"
+              class="w-full sm:w-auto border border-stone-200 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-stone-400 cursor-pointer">
+              <option value="">Semua Status</option>
+              <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>Published</option>
+              <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+              <option value="trashed" {{ request('status') == 'trashed' ? 'selected' : '' }}>Trashed</option>
+          </select>
+
+          <button type="submit"
+              class="w-full sm:w-auto bg-stone-900 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">
+              Cari
+          </button>
+
+          @if (request('search') || request('status'))
+              <a href="{{ route('dashboard.index') }}"
+                  class="w-full sm:w-auto text-center border border-stone-300 text-stone-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-stone-100 transition-colors">
+                  Reset
+              </a>
+          @endif
+      </form>
+
       <div class="mb-6">
         @include('partials.page', ['options' => $options, 'perPage' => $perPage])
       </div>

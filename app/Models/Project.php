@@ -19,6 +19,7 @@ class Project extends Model
         'tech',
         'link',
         'status',
+        'project_date',
         'thumbnail',
         'category_id',
         'tech_id',

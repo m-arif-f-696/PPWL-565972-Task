@@ -43,16 +43,16 @@ class DatabaseSeeder extends Seeder
         );
 
         // Categories
-        $webDev = Category::firstOrCreate(['name' => 'Web Development']);
-        $mobileDev = Category::firstOrCreate(['name' => 'Mobile App']);
-        $uiux = Category::firstOrCreate(['name' => 'UI/UX Design']);
-        $machineLearning = Category::firstOrCreate(['name' => 'Data & AI']);
+        $webDev = Category::updateOrCreate(['name' => 'Web Development'], ['slug' => 'web-development']);
+        $mobileDev = Category::updateOrCreate(['name' => 'Mobile App'], ['slug' => 'mobile-app']);
+        $uiux = Category::updateOrCreate(['name' => 'UI/UX Design'], ['slug' => 'ui-ux-design']);
+        $machineLearning = Category::updateOrCreate(['name' => 'Data & AI'], ['slug' => 'data-ai']);
 
         // Technologies
-        Technology::firstOrCreate(['name' => 'Laravel', 'color' => '#f53003']);
-        Technology::firstOrCreate(['name' => 'Tailwind CSS', 'color' => '#06b6d4']);
-        Technology::firstOrCreate(['name' => 'Alpine.js', 'color' => '#4bc0c0']);
-        Technology::firstOrCreate(['name' => 'MySQL', 'color' => '#00758f']);
+        $laravel  = Technology::firstOrCreate(['name' => 'Laravel'], ['color' => '#f53003']);
+        $tailwind = Technology::firstOrCreate(['name' => 'Tailwind CSS'], ['color' => '#06b6d4']);
+        $alpine   = Technology::firstOrCreate(['name' => 'Alpine.js'], ['color' => '#4bc0c0']);
+        $mysql    = Technology::firstOrCreate(['name' => 'MySQL'], ['color' => '#00758f']);
 
         // Skills
         Skill::firstOrCreate(['name' => 'PHP & Laravel'], ['description' => 'Backend development with Laravel ecosystem', 'level' => 90]);
@@ -97,34 +97,135 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Projects sample if empty
-        if (Project::count() === 0) {
-            Project::create([
-                'title'       => 'Portfolio & Project Showcase Platform',
-                'slug'        => 'portfolio-project-showcase-platform',
-                'description' => 'Platform pengelolaan portofolio proyek terintegrasi dengan galeri lightbox dan dashboard statistik.',
-                'tech'        => 'Laravel, Tailwind CSS, Alpine.js, MySQL',
-                'category_id' => $webDev->id,
-                'status'      => 'published',
-            ]);
+        // Projects sample (12 items for pagination, search, filter & sorting)
+        $projects = [
+            [
+                'title'        => 'Portfolio & Project Showcase Platform',
+                'slug'         => 'portfolio-project-showcase-platform',
+                'description'  => 'Platform pengelolaan portofolio proyek terintegrasi dengan galeri lightbox dan dashboard statistik.',
+                'tech'         => 'Laravel, Tailwind CSS, Alpine.js, MySQL',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $laravel->id,
+                'status'       => 'published',
+                'project_date' => '2026-01-15',
+            ],
+            [
+                'title'        => 'E-Commerce Marketplace App',
+                'slug'         => 'e-commerce-marketplace-app',
+                'description'  => 'Sistem e-commerce dengan integrasi payment gateway, multi-vendor, dan pelacakan pesanan.',
+                'tech'         => 'Laravel, Vue.js, MySQL, Redis',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $laravel->id,
+                'status'       => 'published',
+                'project_date' => '2026-02-10',
+            ],
+            [
+                'title'        => 'Mobile Task & Habit Tracker',
+                'slug'         => 'mobile-task-habit-tracker',
+                'description'  => 'Aplikasi seluler produktivitas untuk melacak kebiasaan harian dan tugas tim.',
+                'tech'         => 'Flutter, Firebase, REST API',
+                'category_id'  => $mobileDev->id,
+                'tech_id'      => $alpine->id,
+                'status'       => 'draft',
+                'project_date' => '2026-02-20',
+            ],
+            [
+                'title'        => 'Sistem Informasi Akademik Kampus',
+                'slug'         => 'sistem-informasi-akademik-kampus',
+                'description'  => 'Aplikasi manajemen KRS, jadwal kuliah, nilai mahasiswa, dan presensi berbasis web.',
+                'tech'         => 'Laravel, MySQL, Tailwind CSS',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $mysql->id,
+                'status'       => 'published',
+                'project_date' => '2026-03-05',
+            ],
+            [
+                'title'        => 'Landing Page SaaS Analytics',
+                'slug'         => 'landing-page-saas-analytics',
+                'description'  => 'Desain antarmuka modern dan responsif untuk produk analitik bisnis berbasis cloud.',
+                'tech'         => 'Tailwind CSS, Alpine.js',
+                'category_id'  => $uiux->id,
+                'tech_id'      => $tailwind->id,
+                'status'       => 'published',
+                'project_date' => '2026-03-18',
+            ],
+            [
+                'title'        => 'Dashboard Prediksi Penjualan AI',
+                'slug'         => 'dashboard-prediksi-penjualan-ai',
+                'description'  => 'Visualisasi data historis dan prediksi tren penjualan menggunakan model machine learning.',
+                'tech'         => 'Python, Laravel, MySQL',
+                'category_id'  => $machineLearning->id,
+                'tech_id'      => $mysql->id,
+                'status'       => 'published',
+                'project_date' => '2026-04-02',
+            ],
+            [
+                'title'        => 'Aplikasi Kasir & Inventori Toko',
+                'slug'         => 'aplikasi-kasir-inventori-toko',
+                'description'  => 'Point of Sale (POS) dengan manajemen stok real-time dan laporan laba rugi harian.',
+                'tech'         => 'Laravel, MySQL, Alpine.js',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $laravel->id,
+                'status'       => 'published',
+                'project_date' => '2026-04-22',
+            ],
+            [
+                'title'        => 'UI Kit Design System Nusantara',
+                'slug'         => 'ui-kit-design-system-nusantara',
+                'description'  => 'Kumpulan komponen UI yang konsisten dan aksesibel untuk pengembangan aplikasi web.',
+                'tech'         => 'Tailwind CSS, Figma',
+                'category_id'  => $uiux->id,
+                'tech_id'      => $tailwind->id,
+                'status'       => 'published',
+                'project_date' => '2026-05-11',
+            ],
+            [
+                'title'        => 'Aplikasi Booking Klinik Kesehatan',
+                'slug'         => 'aplikasi-booking-klinik-kesehatan',
+                'description'  => 'Pendaftaran pasien online, antrean poliklinik, dan rekam medis elektronik.',
+                'tech'         => 'Laravel, Tailwind CSS, MySQL',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $laravel->id,
+                'status'       => 'published',
+                'project_date' => '2026-06-01',
+            ],
+            [
+                'title'        => 'Chatbot Layanan Pelanggan',
+                'slug'         => 'chatbot-layanan-pelanggan',
+                'description'  => 'Asisten virtual otomatis untuk menjawab pertanyaan umum pelanggan secara real-time.',
+                'tech'         => 'Alpine.js, REST API, MySQL',
+                'category_id'  => $machineLearning->id,
+                'tech_id'      => $alpine->id,
+                'status'       => 'published',
+                'project_date' => '2026-06-19',
+            ],
+            [
+                'title'        => 'Aplikasi Absensi GPS Karyawan',
+                'slug'         => 'aplikasi-absensi-gps-karyawan',
+                'description'  => 'Presensi berbasis lokasi dan swafoto dengan rekapitulasi lembur dan cuti.',
+                'tech'         => 'Flutter, Laravel, MySQL',
+                'category_id'  => $mobileDev->id,
+                'tech_id'      => $mysql->id,
+                'status'       => 'published',
+                'project_date' => '2026-07-08',
+            ],
+            [
+                'title'        => 'Portal Berita & Majalah Digital',
+                'slug'         => 'portal-berita-majalah-digital',
+                'description'  => 'CMS publikasi artikel dengan kategori, pencarian cepat, dan mode baca.',
+                'tech'         => 'Laravel, Tailwind CSS',
+                'category_id'  => $webDev->id,
+                'tech_id'      => $tailwind->id,
+                'status'       => 'draft',
+                'project_date' => '2026-08-14',
+            ],
+        ];
 
-            Project::create([
-                'title'       => 'E-Commerce Marketplace App',
-                'slug'        => 'e-commerce-marketplace-app',
-                'description' => 'Sistem e-commerce dengan integrasi payment gateway, multi-vendor, dan pelacakan pesanan.',
-                'tech'        => 'Laravel, Vue.js, MySQL, Redis',
-                'category_id' => $webDev->id,
-                'status'      => 'published',
-            ]);
-
-            Project::create([
-                'title'       => 'Mobile Task & Habit Tracker',
-                'slug'        => 'mobile-task-habit-tracker',
-                'description' => 'Aplikasi seluler produktivitas untuk melacak kebiasaan harian dan tugas tim.',
-                'tech'        => 'Flutter, Firebase, REST API',
-                'category_id' => $mobileDev->id,
-                'status'      => 'draft',
-            ]);
+        foreach ($projects as $project) {
+            Project::updateOrCreate(
+                ['slug' => $project['slug']],
+                $project
+            );
         }
     }
 }

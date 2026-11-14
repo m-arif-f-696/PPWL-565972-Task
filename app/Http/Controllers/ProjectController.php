@@ -16,16 +16,47 @@ class ProjectController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {
+    {   
+        $query = $request->validate([
+            'search' => 'nullable|string',
+            'category' => 'nullable|exists:categories,slug',
+            'technology' => 'nullable|exists:technologies,id',
+            'per_page' => 'nullable|integer|in:5,10,15,20,25',
+            'page' => 'nullable|integer|min:1',
+            'sort' => 'nullable|in:terbaru,terlama,tanggal_terbaru,tanggal_terlama',
+        ]);
+        // dd($query);
         $options = [5, 10, 15, 20, 25];
         $perPage = in_array((int) $request->per_page, $options) ? (int) $request->per_page : 5;
         $projects = Project::published()
-            ->with('category')
-            ->latest()
+            ->with(['category', 'technology'])
+            ->when($query['category'] ?? false, function ($query) use ($request) {
+                return $query->whereRelation('category', 'slug', $request->category);
+            })
+            ->when($query['technology'] ?? false, function ($query, $techId) {
+                return $query->where('tech_id', $techId);
+            })
+            ->when($query['search'] ?? false, function ($query, $search) {
+                return $query->where(function ($w) use ($search) {
+                    $w->where('title', 'like', '%' . $search . '%')
+                        ->orWhere('description', 'like', '%' . $search . '%')
+                        ->orWhere('tech', 'like', '%' . $search . '%');
+                });
+            })
+            ->when($query['sort'] ?? 'terbaru', function ($query, $sort) {
+                return match ($sort) {
+                    'terlama' => $query->oldest(),
+                    'tanggal_terbaru' => $query->orderByDesc('project_date')->latest(),
+                    'tanggal_terlama' => $query->orderBy('project_date')->oldest(),
+                    default => $query->latest(),
+                };
+            })
             ->paginate($perPage, ['*'], 'page')
             ->withQueryString();
+        $categories = Category::orderBy('name')->get();
+        $technologies = Technology::orderBy('name')->get();
 
-        return view('projects.index', compact('projects', 'perPage', 'options'));
+        return view('projects.index', compact('projects', 'perPage', 'options', 'categories', 'technologies'));
     }
 
     /**
@@ -128,10 +159,25 @@ class ProjectController extends Controller
     {
         $options = [4, 8, 12, 16, 20];
         $perPage = in_array((int) $request->per_page, $options) ? (int) $request->per_page : 4;
+        $search = $request->query('search');
+        $status = $request->query('status');
 
-        $published = Project::published()->with('category')->paginate($perPage, ['*'], 'published_page')->withQueryString();
-        $drafts    = Project::draft()->with('category')->paginate($perPage, ['*'], 'draft_page')->withQueryString();
-        $trashed   = Project::trash()->with('category')->paginate($perPage, ['*'], 'trashed_page')->withQueryString();
+        $applySearch = function ($query) use ($search) {
+            return $query->when($search, function ($q, $s) {
+                $q->where(function ($w) use ($s) {
+                    $w->where('title', 'like', "%{$s}%")
+                        ->orWhere('description', 'like', "%{$s}%")
+                        ->orWhere('tech', 'like', "%{$s}%");
+                });
+            });
+        };
+
+        $published = $applySearch(Project::published()->with('category'))
+            ->paginate($perPage, ['*'], 'published_page')->withQueryString();
+        $drafts = $applySearch(Project::draft()->with('category'))
+            ->paginate($perPage, ['*'], 'draft_page')->withQueryString();
+        $trashed = $applySearch(Project::trash()->with('category'))
+            ->paginate($perPage, ['*'], 'trashed_page')->withQueryString();
 
         $stats = [
             'totalProjects'     => Project::count(),
@@ -146,7 +192,7 @@ class ProjectController extends Controller
         ];
 
         return view('dashboard', array_merge(
-            compact('published', 'drafts', 'trashed', 'perPage', 'options'),
+            compact('published', 'drafts', 'trashed', 'perPage', 'options', 'search', 'status'),
             $stats
         ));
     }
