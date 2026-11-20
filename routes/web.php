@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ContactAdminController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectGalleryController;
@@ -22,6 +24,11 @@ Route::get('/experience', fn () => view('experience', [
 Route::get('/education', fn () => view('education', [
     'educations' => Education::orderByDesc('start_year')->get(),
 ]))->name('education');
+
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])
+ ->middleware('throttle:contact')
+ ->name('contact.store');
 
 // Resource create sebelum slug agar tidak bertabrakan dengan /projects/create
 Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
@@ -49,6 +56,8 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::delete('/projects/force-delete/{id}', [ProjectController::class, 'forceDelete'])->name('projects.forceDelete');
         Route::patch('/projects/publish/{id}', [ProjectController::class, 'publish'])->name('projects.publish');
         Route::patch('/projects/unpublish/{id}', [ProjectController::class, 'unpublish'])->name('projects.unpublish');
+        Route::get('contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
+        Route::get('contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
     });
 
 Route::middleware('auth')->group(function () {

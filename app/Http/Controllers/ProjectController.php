@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\Technology;
@@ -180,6 +181,8 @@ class ProjectController extends Controller
             ->paginate($perPage, ['*'], 'trashed_page')->withQueryString();
 
         $stats = [
+            'totalContacts'       => Contact::count(),
+            'totalUnreadContacts' => Contact::where('is_read', false)->count(),
             'totalProjects'     => Project::count(),
             'totalPublished'    => Project::published()->count(),
             'totalDrafts'       => Project::draft()->count(),

@@ -13,7 +13,8 @@
                 class="nav-link pb-1 hover:text-stone-900 transition-colors {{ Route::is('education') ? 'text-stone-900' : '' }}">Education</a>
             <a href="{{ route('projects.index') }}"
                 class="nav-link pb-1 hover:text-stone-900 transition-colors {{ Route::is('projects.*') ? 'text-stone-900' : '' }}">Projects</a>
-
+            <a href="{{ route('contact') }}"
+                class="nav-link pb-1 hover:text-stone-900 transition-colors {{ Route::is('contact') ? 'active' : '' }}">Contact</a>
             @auth
                 <!-- User dropdown -->
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false"
@@ -24,7 +25,8 @@
                             <img src="{{ asset('storage/' . Auth::user()->photo) }}" alt="{{ Auth::user()->name }}"
                                 class="w-6 h-6 rounded-full object-cover border border-stone-300">
                         @else
-                            <span class="w-6 h-6 rounded-full bg-stone-200 text-stone-700 text-xs font-semibold flex items-center justify-center">
+                            <span
+                                class="w-6 h-6 rounded-full bg-stone-200 text-stone-700 text-xs font-semibold flex items-center justify-center">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </span>
                         @endif
@@ -35,6 +37,8 @@
                         </svg>
                     </button>
 
+
+
                     <div x-show="open" x-cloak x-transition.opacity.duration.100ms
                         class="absolute right-0 mt-3 w-44 bg-white border border-stone-200 rounded-md shadow-sm py-1 z-30">
                         <a href="{{ route('profile.edit') }}"
@@ -44,6 +48,10 @@
                         <a href="{{ route('dashboard.index') }}"
                             class="block px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors">
                             Dashboard
+                        </a>
+                        <a href="{{ route('dashboard.contacts.index') }}"
+                            class="block px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors">
+                            Messages
                         </a>
 
                         <form method="POST" action="{{ route('logout') }}" class="border-t border-stone-100 mt-1 pt-1">
