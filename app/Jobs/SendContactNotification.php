@@ -13,20 +13,22 @@ class SendContactNotification implements ShouldQueue
 
     public int $tries = 2;
 
-    public function __construct(public Contact $contact) {}
+    /**
+     * @param  array{name: string, email: string, subject?: string|null, message: string}  $contactData
+     */
+    public function __construct(public array $contactData) {}
 
     public function handle(): void
     {
-        sleep(3);
-        Log::info("Pesan baru dari {$this->contact->name}", [
-            'contact_id' => $this->contact->id,
+        $contact = Contact::create($this->contactData);
+
+        Log::info("Pesan baru dari {$contact->name}", [
+            'contact_id' => $contact->id,
         ]);
     }
 
     public function failed(\Throwable $exception): void
     {
-        Log::error('Job notifikasi kontak gagal: '.$exception->getMessage(), [
-            'contact_id' => $this->contact->id,
-        ]);
+        Log::error('Job penyimpanan kontak gagal: '.$exception->getMessage());
     }
 }

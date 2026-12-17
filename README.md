@@ -10,7 +10,7 @@ Aplikasi portofolio pengembang web berbasis Laravel dengan katalog proyek publik
   - `/` (`home`): Hero full-bleed, proyek pilihan, ringkasan arsitektur sistem, keahlian, dan pengalaman.
   - `/about`, `/experience`, `/education`, `/skills`, `/resume`: Latar belakang pengembang, riwayat peran, pendidikan, peta teknologi, dan ringkasan CV siap cetak.
   - `/projects` & `/projects/{slug}`: Daftar proyek dengan pencarian, filter kategori, filter teknologi, pengurutan (`terbaru`, `terlama`, `tanggal_terbaru`, `tanggal_terlama`), paginasi `withQueryString()`, serta detail proyek dan galeri lightbox.
-  - `/contact`: Formulir kontak dengan rate limiting (`throttle:contact`, batas 3 permintaan/menit) dan pengiriman notifikasi asinkron melalui queue `SendContactNotification`.
+  - `/contact`: Formulir kontak dengan rate limiting (`throttle:contact`, batas 3 permintaan/menit) dan penyimpanan pesan secara asinkron melalui queue `SendContactNotification`.
 - **Console Admin (`/dashboard`):**
   - Dilindungi middleware `auth`, `verified`, dan `admin` (`EnsureAdmin`).
   - Ringkasan metrik, tabel proyek bertab (`Published`, `Draft`, `Trash`), soft delete / restore / force delete, manajemen galeri (maksimal 10 gambar per proyek), manajemen **Skills**, **Experience**, **Kategori**, **Pesan Masuk**, serta pembersihan dan pemantauan cache/queue.

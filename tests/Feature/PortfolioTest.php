@@ -215,7 +215,7 @@ class PortfolioTest extends TestCase
         }
 
         Queue::assertPushed(SendContactNotification::class, 3);
-        $this->assertDatabaseCount('contacts', 3);
+        $this->assertDatabaseCount('contacts', 0);
 
         // Request ke-4 dalam 1 menit harus terkena throttle:contact (429)
         $this->post(route('contact.store'), [
@@ -224,6 +224,23 @@ class PortfolioTest extends TestCase
             'subject' => 'Spam',
             'message' => 'Pesan keempat yang melebihi batas rate limit.',
         ])->assertStatus(429);
+    }
+
+    public function test_contact_job_persists_contact_when_processed(): void
+    {
+        $job = new SendContactNotification([
+            'name' => 'Pengirim',
+            'email' => 'pengirim@example.com',
+            'subject' => 'Pertanyaan',
+            'message' => 'Ini adalah pesan pengujian untuk form kontak.',
+        ]);
+
+        $job->handle();
+
+        $this->assertDatabaseHas('contacts', [
+            'email' => 'pengirim@example.com',
+            'name' => 'Pengirim',
+        ]);
     }
 
     public function test_admin_can_manage_skills_and_experiences_and_flush_cache(): void
