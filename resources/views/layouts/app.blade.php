@@ -8,6 +8,7 @@
     <meta name="page-type" content="software">
     <meta name="site-kind" content="software">
     <title>@yield('title', 'Portfolio') | Unknown.</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
