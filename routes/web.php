@@ -173,10 +173,14 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
 
-// Resource create sebelum slug agar tidak bertabrakan dengan /projects/create
-Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+// Route create dan mutasi proyek dilindungi auth + admin sebelum route slug {project:slug}
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::resource('projects', ProjectController::class)->except(['index', 'create', 'show']);
+});
+
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.detail');
-Route::resource('projects', ProjectController::class)->except(['create', 'show']);
 
 Route::middleware('auth')->prefix('projects/{project}/gallery')->name('projects.gallery.')->group(function () {
     Route::get('/', [ProjectGalleryController::class, 'index'])->name('index');
