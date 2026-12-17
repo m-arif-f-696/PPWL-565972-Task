@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.agents
+.taste-skill
+node_modules
+vendor
+public/hot
+storage/logs/*.log
+tests
+*.md
+!README.md
