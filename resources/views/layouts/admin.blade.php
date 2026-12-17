@@ -82,90 +82,92 @@
 
             {{-- Sidebar Navigation Groups --}}
             <nav aria-label="Navigasi console" class="flex-1 overflow-y-auto px-3 py-5 space-y-5">
-                <div x-data="{ groupOpen: true }" class="space-y-1">
-                    <button type="button"
-                            x-show="!collapsed"
-                            @click="groupOpen = !groupOpen"
-                            :aria-expanded="groupOpen"
-                            class="w-full px-3 pb-1 flex items-center justify-between font-mono text-[11px] text-white/45 hover:text-white/75 uppercase tracking-wider transition-colors">
-                        <span>Workspace</span>
-                        <svg class="w-3.5 h-3.5 transition-transform duration-150" :class="!groupOpen && '-rotate-90'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
-                        </svg>
-                    </button>
-
-                    <div x-show="collapsed || groupOpen" class="space-y-1">
-                        @if (Auth::user()?->role === 'admin')
-                            <a href="{{ route('dashboard.index') }}"
-                               title="Dashboard"
-                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
-                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.index') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.index') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/>
-                                </svg>
-                                <span x-show="!collapsed" class="truncate">Overview</span>
-                            </a>
-                        @endif
-
-                        <a href="{{ route('projects.create') }}"
-                           title="Tambah Proyek"
-                           :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
-                           class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('projects.create') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                            <svg class="w-4 h-4 shrink-0 {{ Route::is('projects.create') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                @if (Auth::user()?->role === 'admin')
+                    <div x-data="{ groupOpen: true }" class="space-y-1">
+                        <button type="button"
+                                x-show="!collapsed"
+                                @click="groupOpen = !groupOpen"
+                                :aria-expanded="groupOpen"
+                                class="w-full px-3 pb-1 flex items-center justify-between font-mono text-[11px] text-white/45 hover:text-white/75 uppercase tracking-wider transition-colors">
+                            <span>Workspace</span>
+                            <svg class="w-3.5 h-3.5 transition-transform duration-150" :class="!groupOpen && '-rotate-90'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
                             </svg>
-                            <span x-show="!collapsed" class="truncate">Tambah Proyek</span>
-                        </a>
+                        </button>
 
-                        @if (Auth::user()?->role === 'admin')
-                            <a href="{{ route('dashboard.skills.index') }}"
-                               title="Kelola Skills"
-                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
-                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.skills.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.skills.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5 10.5 6.75l4.5 4.5 5.25-6M3.75 19.5h16.5"/>
-                                </svg>
-                                <span x-show="!collapsed" class="truncate">Skills</span>
-                            </a>
-
-                            <a href="{{ route('dashboard.experiences.index') }}"
-                               title="Kelola Experience"
-                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
-                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.experiences.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.experiences.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 23.978 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0"/>
-                                </svg>
-                                <span x-show="!collapsed" class="truncate">Experience</span>
-                            </a>
-
-                            <a href="{{ route('dashboard.categories.index') }}"
-                               title="Kelola Kategori"
-                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
-                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.categories.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                                <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.categories.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z"/>
-                                </svg>
-                                <span x-show="!collapsed" class="truncate">Kategori</span>
-                            </a>
-
-                            <a href="{{ route('dashboard.contacts.index') }}"
-                               title="Pesan Masuk"
-                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 justify-between gap-2'"
-                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.contacts.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
-                                <span class="flex items-center min-w-0" :class="collapsed ? 'justify-center' : 'gap-3'">
-                                    <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.contacts.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-9.75 6.75L2.25 6.75"/>
+                        <div x-show="collapsed || groupOpen" class="space-y-1">
+                            @if (Auth::user()?->role === 'admin')
+                                <a href="{{ route('dashboard.index') }}"
+                                title="Dashboard"
+                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                                class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.index') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                    <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.index') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/>
                                     </svg>
-                                    <span x-show="!collapsed" class="truncate">Pesan Masuk</span>
-                                </span>
-                                @if ($unreadCount > 0)
-                                    <span x-show="!collapsed" class="font-mono text-[11px] bg-ember text-white px-1.5 py-0.5 rounded-[4px]">{{ $unreadCount }}</span>
-                                @endif
+                                    <span x-show="!collapsed" class="truncate">Overview</span>
+                                </a>
+                            @endif
+
+                            <a href="{{ route('projects.create') }}"
+                            title="Tambah Proyek"
+                            :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                            class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('projects.create') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ Route::is('projects.create') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                                <span x-show="!collapsed" class="truncate">Tambah Proyek</span>
                             </a>
-                        @endif
+
+                            @if (Auth::user()?->role === 'admin')
+                                <a href="{{ route('dashboard.skills.index') }}"
+                                title="Kelola Skills"
+                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                                class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.skills.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                    <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.skills.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5 10.5 6.75l4.5 4.5 5.25-6M3.75 19.5h16.5"/>
+                                    </svg>
+                                    <span x-show="!collapsed" class="truncate">Skills</span>
+                                </a>
+
+                                <a href="{{ route('dashboard.experiences.index') }}"
+                                title="Kelola Experience"
+                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                                class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.experiences.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                    <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.experiences.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 23.978 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0"/>
+                                    </svg>
+                                    <span x-show="!collapsed" class="truncate">Experience</span>
+                                </a>
+
+                                <a href="{{ route('dashboard.categories.index') }}"
+                                title="Kelola Kategori"
+                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                                class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.categories.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                    <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.categories.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z"/>
+                                    </svg>
+                                    <span x-show="!collapsed" class="truncate">Kategori</span>
+                                </a>
+
+                                <a href="{{ route('dashboard.contacts.index') }}"
+                                title="Pesan Masuk"
+                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 justify-between gap-2'"
+                                class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.contacts.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                    <span class="flex items-center min-w-0" :class="collapsed ? 'justify-center' : 'gap-3'">
+                                        <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.contacts.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-9.75 6.75L2.25 6.75"/>
+                                        </svg>
+                                        <span x-show="!collapsed" class="truncate">Pesan Masuk</span>
+                                    </span>
+                                    @if ($unreadCount > 0)
+                                        <span x-show="!collapsed" class="font-mono text-[11px] bg-ember text-white px-1.5 py-0.5 rounded-[4px]">{{ $unreadCount }}</span>
+                                    @endif
+                                </a>
+                            @endif
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 <div x-data="{ groupOpen: true }" class="space-y-1">
                     <button type="button"
@@ -268,26 +270,28 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <x-dropdown align="right" width="48">
-                        <x-slot name="trigger">
-                            <button type="button"
-                                    :aria-expanded="open"
-                                    class="hero-cta inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-medium">
-                                <span>+ Tambah</span>
-                                <svg class="w-3.5 h-3.5 text-neutral-700 transition-transform duration-150" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
-                                </svg>
-                            </button>
-                        </x-slot>
+                    @if (Auth::user()?->role === 'admin')     
+                        <x-dropdown align="right" width="48">
+                            <x-slot name="trigger">
+                                <button type="button"
+                                        :aria-expanded="open"
+                                        class="hero-cta inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-medium">
+                                    <span>+ Tambah</span>
+                                    <svg class="w-3.5 h-3.5 text-neutral-700 transition-transform duration-150" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                                    </svg>
+                                </button>
+                            </x-slot>
 
-                        <x-slot name="content">
-                            <x-dropdown-link href="{{ route('projects.create') }}">Proyek Baru</x-dropdown-link>
-                            @if (Auth::user()?->role === 'admin')
-                                <x-dropdown-link href="{{ route('dashboard.skills.create') }}">Skill Baru</x-dropdown-link>
-                                <x-dropdown-link href="{{ route('dashboard.experiences.create') }}">Pengalaman Baru</x-dropdown-link>
-                            @endif
-                        </x-slot>
-                    </x-dropdown>
+                            <x-slot name="content">
+                                <x-dropdown-link href="{{ route('projects.create') }}">Proyek Baru</x-dropdown-link>
+                                @if (Auth::user()?->role === 'admin')
+                                    <x-dropdown-link href="{{ route('dashboard.skills.create') }}">Skill Baru</x-dropdown-link>
+                                    <x-dropdown-link href="{{ route('dashboard.experiences.create') }}">Pengalaman Baru</x-dropdown-link>
+                                @endif
+                            </x-slot>
+                        </x-dropdown>
+                    @endif
 
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
