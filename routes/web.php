@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryAdminController;
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExperienceAdminController;
@@ -208,6 +209,7 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
         Route::resource('skills', SkillAdminController::class)->except(['show']);
         Route::resource('experiences', ExperienceAdminController::class)->except(['show']);
+        Route::resource('categories', CategoryAdminController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
 Route::middleware('auth')->group(function () {

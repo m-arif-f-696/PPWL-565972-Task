@@ -46,4 +46,13 @@ class PortfolioController extends Controller
 
         return ProjectResource::collection($projects);
     }
+
+    public function show(Project $project): JsonResource
+    {
+        abort_if($project->status !== 'published', 404);
+
+        $project->load(['category', 'technology', 'images']);
+
+        return new ProjectResource($project);
+    }
 }

@@ -263,26 +263,55 @@ class PortfolioTest extends TestCase
     public function test_api_returns_published_projects_and_categories_json(): void
     {
         $category = Category::create(['name' => 'Backend', 'slug' => 'backend']);
-        Project::create([
+        $tech = Technology::create(['name' => 'Laravel', 'color' => '#E04F1F']);
+        $published = Project::create([
             'title' => 'API Gateway',
             'description' => 'Service API.',
             'category_id' => $category->id,
+            'tech_id' => $tech->id,
             'status' => 'published',
         ]);
-        Project::create([
+        $draft = Project::create([
             'title' => 'Hidden Draft',
             'description' => 'Draft only.',
             'category_id' => $category->id,
             'status' => 'draft',
         ]);
 
-        $projectsRes = $this->getJson('/api/projects');
-        $projectsRes->assertStatus(200)
+        $this->getJson('/api/projects')
+            ->assertStatus(200)
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.title', 'API Gateway');
 
-        $categoriesRes = $this->getJson('/api/categories');
-        $categoriesRes->assertStatus(200)
+        $this->getJson('/api/projects/' . $published->slug)
+            ->assertStatus(200)
+            ->assertJsonPath('data.title', 'API Gateway');
+
+        $this->getJson('/api/projects/' . $draft->slug)
+            ->assertStatus(404);
+
+        $this->getJson('/api/categories')
+            ->assertStatus(200)
             ->assertJsonPath('data.0.name', 'Backend');
+
+        $this->getJson('/api/technologies')
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.name', 'Laravel');
+    }
+
+    public function test_admin_can_update_category_and_invalidate_category_cache(): void
+    {
+        $admin = $this->makeAdmin();
+        $category = Category::create(['name' => 'Web Lama', 'slug' => 'web-lama']);
+
+        Cache::put('portfolio.categories', ['cached'], 3600);
+
+        $this->actingAs($admin)->put(route('dashboard.categories.update', $category), [
+            'name' => 'Web Modern',
+        ])->assertRedirect(route('dashboard.categories.index'));
+
+        $this->assertFalse(Cache::has('portfolio.categories'));
+        $this->assertSame('Web Modern', $category->fresh()->name);
+        $this->assertSame('web-modern', $category->fresh()->slug);
     }
 }

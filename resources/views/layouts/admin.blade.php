@@ -138,6 +138,17 @@
                                 <span x-show="!collapsed" class="truncate">Experience</span>
                             </a>
 
+                            <a href="{{ route('dashboard.categories.index') }}"
+                               title="Kelola Kategori"
+                               :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 gap-3'"
+                               class="min-h-[44px] rounded-control flex items-center text-sm transition-colors {{ Route::is('dashboard.categories.*') ? 'bg-white/10 text-white font-medium' : 'text-white/65 hover:text-white hover:bg-white/5' }}">
+                                <svg class="w-4 h-4 shrink-0 {{ Route::is('dashboard.categories.*') ? 'text-ember-soft' : '' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z"/>
+                                </svg>
+                                <span x-show="!collapsed" class="truncate">Kategori</span>
+                            </a>
+
                             <a href="{{ route('dashboard.contacts.index') }}"
                                title="Pesan Masuk"
                                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-3 justify-between gap-2'"
