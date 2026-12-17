@@ -1,11 +1,18 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
 @section('title', 'Tambah Proyek')
+@section('page_title', 'Tambah Proyek')
 
 @section('content')
-<section class="max-w-4xl mx-auto px-6 py-24">
-  <h2 class="text-3xl font-bold text-stone-900 mb-2">Tambah Proyek</h2>
-  <p class="text-stone-500 mb-8">Isi detail proyek yang ingin ditambahkan.</p>
-  @include('projects._form')
-</section>
-@endsection
+    <div class="mb-8 pb-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-normal text-white">Proyek Baru</h2>
+            <p class="text-sm text-white/65 mt-1">Isi detail proyek yang ingin ditambahkan ke portofolio.</p>
+        </div>
+        <a href="{{ route('dashboard.index') }}" class="text-sm text-white/70 hover:text-white transition-colors">
+            &larr; Kembali ke Overview
+        </a>
+    </div>
 
+    @include('projects._form')
+@endsection

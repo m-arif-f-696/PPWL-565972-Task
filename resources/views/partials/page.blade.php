@@ -1,20 +1,30 @@
-<form method="GET" action="{{ url()->current() }}" class="flex items-center justify-end gap-2 mb-8">
-    <label for="per_page" class="text-sm text-stone-500">Tampilkan</label>
+@php
+    $pageOptions = collect($options)->map(fn ($size) => [
+        'value' => (string) $size,
+        'label' => (string) $size,
+    ])->all();
+@endphp
 
-    <select
-        name="per_page"
-        id="per_page"
-        onchange="this.form.submit()"
-        class="text-sm text-stone-700 bg-white border border-stone-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-stone-400 cursor-pointer"
-    >
-        @foreach ($options as $size)
-        <option value="{{ $size }}" @selected($perPage === $size)>{{ $size }}</option>
-        @endforeach
-    </select>
+<form method="GET" action="{{ url()->current() }}" class="flex items-center justify-end gap-2.5">
+    @foreach (request()->except(['per_page', 'page', 'published_page', 'draft_page', 'trashed_page']) as $key => $val)
+        @if (is_scalar($val) && $val !== '')
+            <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+        @endif
+    @endforeach
 
-    <span class="text-sm text-stone-500">proyek per halaman</span>
+    <label for="per_page" class="text-xs text-white/60 whitespace-nowrap">Tampilkan</label>
 
-    <noscript>
-        <button type="submit" class="text-sm border border-stone-300 px-3 py-1.5 rounded-md">Terapkan</button>
-    </noscript>
+    <div class="w-20">
+        <x-select-dropdown
+            id="per_page"
+            name="per_page"
+            :value="$perPage"
+            :options="$pageOptions"
+            :autoSubmit="true"
+            :compact="true"
+            align="right"
+        />
+    </div>
+
+    <span class="text-xs text-white/60 whitespace-nowrap">item / halaman</span>
 </form>

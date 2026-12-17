@@ -1,3 +1,241 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+    --color-background: #110D0A;
+    --color-surface: #16110E;
+    --color-surface-elevated: #1D1612;
+    --color-primary: #FFFFFF;
+    --color-ember: #E04F1F;
+    --color-ember-glow: #F47A38;
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #B5B0AC;
+    --color-border: rgba(255, 255, 255, 0.11);
+    --color-border-strong: rgba(255, 255, 255, 0.26);
+    --radius-card: 6px;
+    --radius-control: 5px;
+}
+
+@layer base {
+    html {
+        background-color: var(--color-background);
+        color: var(--color-text-primary);
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-text-primary);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid #FFFFFF;
+        outline-offset: 2px;
+    }
+
+    select option {
+        background-color: #1A1411;
+        color: #FFFFFF;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Equal left and right content edges across hero, navbar, sections, and footer */
+.site-wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .site-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .site-wrap {
+        padding-inline: 3rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-wrap {
+        padding-inline: 3.5rem;
+    }
+}
+
+/* Tactile specular primary CTA matching hero-37 */
+.hero-cta {
+    background-color: #FFFFFF;
+    color: #171717;
+    border-radius: 5px;
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.25),
+        0 4px 16px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+    transition:
+        background-color 200ms ease,
+        box-shadow 200ms ease,
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-cta:hover {
+    background-color: #FAFAFA;
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.32),
+        0 10px 26px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.hero-cta:active {
+    transform: scale(0.97);
+}
+
+/* Quiet hover micro-interactions (lift, link underline draw, photo zoom) */
+.hover-lift {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+}
+
+.link-draw {
+    position: relative;
+}
+
+.link-draw::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-draw:hover::after {
+    transform: scaleX(1);
+}
+
+/* Hero-37 blur-to-sharp entrance choreography (hero enters once on load) */
+@keyframes heroBlurReveal {
+    from {
+        opacity: 0;
+        filter: blur(14px);
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+}
+
+@keyframes heroGlowFade {
+    from {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.hero-anim-bg {
+    animation: heroGlowFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-anim-line-1 {
+    animation: heroBlurReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.hero-anim-line-2 {
+    animation: heroBlurReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.hero-anim-sub {
+    animation: heroBlurReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.hero-anim-cta {
+    animation: heroBlurReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+
+.hero-anim-bottom {
+    animation: heroBlurReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-anim-bg,
+    .hero-anim-line-1,
+    .hero-anim-line-2,
+    .hero-anim-sub,
+    .hero-anim-cta,
+    .hero-anim-bottom {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        animation: none !important;
+        transition: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+    }
+
+    header,
+    footer,
+    .no-print {
+        display: none !important;
+    }
+}

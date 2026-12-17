@@ -2,33 +2,176 @@
 
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ExperienceAdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectGalleryController;
+use App\Http\Controllers\SkillAdminController;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Project;
+use App\Models\Skill;
+use App\Models\Technology;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('home');
+    $featured = Cache::remember('portfolio.featured', 1800, fn () => Project::published()
+        ->with('category')
+        ->latest()
+        ->take(6)
+        ->get()
+        ->map(fn (Project $project) => [
+            'title' => $project->title,
+            'slug' => $project->slug,
+            'description' => $project->description,
+            'tech' => $project->tech,
+            'thumbnail' => $project->thumbnail,
+            'project_date' => $project->project_date ? \Illuminate\Support\Carbon::parse($project->project_date)->format('M Y') : null,
+            'category' => $project->category?->name,
+        ])
+        ->all());
+
+    $skills = Cache::remember('portfolio.skills', 3600, fn () => Skill::orderByDesc('level')
+        ->orderBy('name')
+        ->get()
+        ->map(fn (Skill $skill) => [
+            'name' => $skill->name,
+            'level' => $skill->level,
+            'description' => $skill->description,
+        ])
+        ->all());
+
+    $experiences = Cache::remember('portfolio.experiences', 3600, fn () => Experience::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Experience $experience) => [
+            'start_year' => $experience->start_year,
+            'end_year' => $experience->end_year,
+            'position' => $experience->position,
+            'company' => $experience->company,
+            'description' => $experience->description,
+        ])
+        ->all());
+
+    $publishedCount = Project::published()->count();
+
+    return view('home', compact('featured', 'skills', 'experiences', 'publishedCount'));
 })->name('home');
 
 Route::get('/about', function () {
-    return view('about');
+    $skills = Cache::remember('portfolio.skills', 3600, fn () => Skill::orderByDesc('level')
+        ->orderBy('name')
+        ->get()
+        ->map(fn (Skill $skill) => [
+            'name' => $skill->name,
+            'level' => $skill->level,
+            'description' => $skill->description,
+        ])
+        ->all());
+
+    $educations = Cache::remember('portfolio.educations', 3600, fn () => Education::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Education $education) => [
+            'start_year' => $education->start_year,
+            'end_year' => $education->end_year,
+            'degree' => $education->degree,
+            'institution' => $education->institution,
+            'gpa' => $education->gpa,
+        ])
+        ->all());
+
+    $publishedCount = Project::published()->count();
+
+    return view('about', compact('skills', 'educations', 'publishedCount'));
 })->name('about');
 
+Route::get('/skills', function () {
+    $skills = Cache::remember('portfolio.skills', 3600, fn () => Skill::orderByDesc('level')
+        ->orderBy('name')
+        ->get()
+        ->map(fn (Skill $skill) => [
+            'name' => $skill->name,
+            'level' => $skill->level,
+            'description' => $skill->description,
+        ])
+        ->all());
+
+    $technologies = Technology::withCount([
+        'projects' => fn ($query) => $query->published(),
+    ])->orderByDesc('projects_count')->orderBy('name')->get();
+
+    return view('skills', compact('skills', 'technologies'));
+})->name('skills');
+
+Route::get('/resume', function () {
+    $skills = Cache::remember('portfolio.skills', 3600, fn () => Skill::orderByDesc('level')
+        ->orderBy('name')
+        ->get()
+        ->map(fn (Skill $skill) => [
+            'name' => $skill->name,
+            'level' => $skill->level,
+            'description' => $skill->description,
+        ])
+        ->all());
+
+    $experiences = Cache::remember('portfolio.experiences', 3600, fn () => Experience::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Experience $experience) => [
+            'start_year' => $experience->start_year,
+            'end_year' => $experience->end_year,
+            'position' => $experience->position,
+            'company' => $experience->company,
+            'description' => $experience->description,
+        ])
+        ->all());
+
+    $educations = Cache::remember('portfolio.educations', 3600, fn () => Education::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Education $education) => [
+            'start_year' => $education->start_year,
+            'end_year' => $education->end_year,
+            'degree' => $education->degree,
+            'institution' => $education->institution,
+            'gpa' => $education->gpa,
+        ])
+        ->all());
+
+    $projects = Project::published()->with('category')->latest()->take(6)->get();
+    $technologies = Technology::orderBy('name')->get();
+
+    return view('resume', compact('skills', 'experiences', 'educations', 'projects', 'technologies'));
+})->name('resume');
+
 Route::get('/experience', fn () => view('experience', [
-    'experiences' => Experience::orderByDesc('start_year')->get(),
+    'experiences' => Cache::remember('portfolio.experiences', 3600, fn () => Experience::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Experience $experience) => [
+            'start_year' => $experience->start_year,
+            'end_year' => $experience->end_year,
+            'position' => $experience->position,
+            'company' => $experience->company,
+            'description' => $experience->description,
+        ])
+        ->all()),
 ]))->name('experience');
 
 Route::get('/education', fn () => view('education', [
-    'educations' => Education::orderByDesc('start_year')->get(),
+    'educations' => Cache::remember('portfolio.educations', 3600, fn () => Education::orderByDesc('start_year')
+        ->get()
+        ->map(fn (Education $education) => [
+            'start_year' => $education->start_year,
+            'end_year' => $education->end_year,
+            'degree' => $education->degree,
+            'institution' => $education->institution,
+            'gpa' => $education->gpa,
+        ])
+        ->all()),
 ]))->name('education');
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
- ->middleware('throttle:contact')
- ->name('contact.store');
+    ->middleware('throttle:contact')
+    ->name('contact.store');
 
 // Resource create sebelum slug agar tidak bertabrakan dengan /projects/create
 Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
@@ -56,8 +199,11 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::delete('/projects/force-delete/{id}', [ProjectController::class, 'forceDelete'])->name('projects.forceDelete');
         Route::patch('/projects/publish/{id}', [ProjectController::class, 'publish'])->name('projects.publish');
         Route::patch('/projects/unpublish/{id}', [ProjectController::class, 'unpublish'])->name('projects.unpublish');
+        Route::post('/cache/clear', [ProjectController::class, 'clearPortfolioCache'])->name('cache.clear');
         Route::get('contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
         Route::get('contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
+        Route::resource('skills', SkillAdminController::class)->except(['show']);
+        Route::resource('experiences', ExperienceAdminController::class)->except(['show']);
     });
 
 Route::middleware('auth')->group(function () {

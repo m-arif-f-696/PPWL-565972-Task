@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -21,6 +22,15 @@ class Category extends Model
             if (empty($category->slug) && ! empty($category->name)) {
                 $category->slug = Str::slug($category->name);
             }
+        });
+
+        static::saved(function () {
+            Cache::forget('portfolio.categories');
+            Cache::forget('portfolio.featured');
+        });
+        static::deleted(function () {
+            Cache::forget('portfolio.categories');
+            Cache::forget('portfolio.featured');
         });
     }
 

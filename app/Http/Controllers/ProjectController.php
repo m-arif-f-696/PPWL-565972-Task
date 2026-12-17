@@ -8,8 +8,9 @@ use App\Models\Project;
 use App\Models\Skill;
 use App\Models\Technology;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class ProjectController extends Controller
 {
@@ -17,7 +18,7 @@ class ProjectController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {   
+    {
         $query = $request->validate([
             'search' => 'nullable|string',
             'category' => 'nullable|exists:categories,slug',
@@ -39,9 +40,9 @@ class ProjectController extends Controller
             })
             ->when($query['search'] ?? false, function ($query, $search) {
                 return $query->where(function ($w) use ($search) {
-                    $w->where('title', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%')
-                        ->orWhere('tech', 'like', '%' . $search . '%');
+                    $w->where('title', 'like', '%'.$search.'%')
+                        ->orWhere('description', 'like', '%'.$search.'%')
+                        ->orWhere('tech', 'like', '%'.$search.'%');
                 });
             })
             ->when($query['sort'] ?? 'terbaru', function ($query, $sort) {
@@ -54,7 +55,13 @@ class ProjectController extends Controller
             })
             ->paginate($perPage, ['*'], 'page')
             ->withQueryString();
-        $categories = Category::orderBy('name')->get();
+        $categories = Cache::remember('portfolio.categories', 3600, fn () => Category::orderBy('name')
+            ->get()
+            ->map(fn (Category $category) => [
+                'slug' => $category->slug,
+                'name' => $category->name,
+            ])
+            ->all());
         $technologies = Technology::orderBy('name')->get();
 
         return view('projects.index', compact('projects', 'perPage', 'options', 'categories', 'technologies'));
@@ -66,6 +73,7 @@ class ProjectController extends Controller
     public function create()
     {
         $categories = Category::all();
+
         return view('projects.create', compact('categories'));
     }
 
@@ -75,13 +83,13 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'       => ['required', 'string', 'min:3', 'max:255'],
+            'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['required', 'string', 'min:5'],
-            'tech'        => ['nullable', 'string'],
-            'link'        => ['nullable', 'url'],
+            'tech' => ['nullable', 'string'],
+            'link' => ['nullable', 'url'],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'status'      => ['nullable', 'in:draft,published'],
-            'thumbnail'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
+            'status' => ['nullable', 'in:draft,published'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
         ]);
 
         if ($request->hasFile('thumbnail')) {
@@ -114,6 +122,7 @@ class ProjectController extends Controller
     public function edit(Project $project)
     {
         $categories = Category::all();
+
         return view('projects.edit', compact('project', 'categories'));
     }
 
@@ -123,13 +132,13 @@ class ProjectController extends Controller
     public function update(Request $request, Project $project)
     {
         $validated = $request->validate([
-            'title'       => ['required', 'string', 'min:3', 'max:255'],
+            'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['required', 'string', 'min:5'],
-            'tech'        => ['nullable', 'string'],
-            'link'        => ['nullable', 'url'],
+            'tech' => ['nullable', 'string'],
+            'link' => ['nullable', 'url'],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'status'      => ['nullable', 'in:draft,published'],
-            'thumbnail'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
+            'status' => ['nullable', 'in:draft,published'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
         ]);
 
         if ($request->hasFile('thumbnail')) {
@@ -181,17 +190,26 @@ class ProjectController extends Controller
             ->paginate($perPage, ['*'], 'trashed_page')->withQueryString();
 
         $stats = [
-            'totalContacts'       => Contact::count(),
+            'totalContacts' => Contact::count(),
             'totalUnreadContacts' => Contact::where('is_read', false)->count(),
-            'totalProjects'     => Project::count(),
-            'totalPublished'    => Project::published()->count(),
-            'totalDrafts'       => Project::draft()->count(),
-            'totalCategories'   => Category::count(),
+            'totalProjects' => Project::count(),
+            'totalPublished' => Project::published()->count(),
+            'totalDrafts' => Project::draft()->count(),
+            'totalCategories' => Category::count(),
             'totalTechnologies' => Technology::count(),
-            'totalSkills'       => Skill::count(),
-            'latestProjects'    => Project::with('category')->latest()->take(5)->get(),
-            'topSkills'         => Skill::orderByDesc('level')->take(5)->get(),
-            'categories'        => Category::withCount('projects')->orderByDesc('projects_count')->get(),
+            'totalSkills' => Skill::count(),
+            'latestProjects' => Project::with('category')->latest()->take(5)->get(),
+            'topSkills' => Skill::orderByDesc('level')->take(5)->get(),
+            'categories' => Category::withCount('projects')->orderByDesc('projects_count')->get(),
+            'pendingJobs' => DB::table('jobs')->count(),
+            'failedJobs' => DB::table('failed_jobs')->count(),
+            'cacheStatus' => [
+                'featured' => Cache::has('portfolio.featured'),
+                'skills' => Cache::has('portfolio.skills'),
+                'categories' => Cache::has('portfolio.categories'),
+                'experiences' => Cache::has('portfolio.experiences'),
+                'educations' => Cache::has('portfolio.educations'),
+            ],
         ];
 
         return view('dashboard', array_merge(
@@ -243,5 +261,21 @@ class ProjectController extends Controller
 
         return redirect()->route('dashboard.index')
             ->with('success', 'Proyek berhasil diunpublish.');
+    }
+
+    public function clearPortfolioCache()
+    {
+        foreach ([
+            'portfolio.featured',
+            'portfolio.skills',
+            'portfolio.categories',
+            'portfolio.experiences',
+            'portfolio.educations',
+        ] as $key) {
+            Cache::forget($key);
+        }
+
+        return redirect()->route('dashboard.index')
+            ->with('success', 'Cache portfolio berhasil dibersihkan.');
     }
 }

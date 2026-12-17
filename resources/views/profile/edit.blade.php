@@ -1,24 +1,25 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Profile')
+@section('page_title', 'Pengaturan Profile')
 
 @section('content')
-<section class="max-w-4xl mx-auto px-6 py-24">
-  <h2 class="text-3xl font-bold text-stone-900 mb-2">Profile</h2>
-  <p class="text-stone-500 mb-10">Kelola informasi akun dan keamanan kamu.</p>
-
-  <div class="max-w-xl space-y-6">
-    <div class="border border-stone-200 rounded-lg p-6 bg-white">
-      @include('profile.partials.update-profile-information-form')
+    <div class="mb-8 pb-5 border-b border-white/10">
+        <h2 class="text-2xl font-normal text-white">Profile &amp; Keamanan</h2>
+        <p class="text-sm text-white/65 mt-1">Kelola informasi akun, foto profil, dan kata sandi Anda.</p>
     </div>
 
-    <div class="border border-stone-200 rounded-lg p-6 bg-white">
-      @include('profile.partials.update-password-form')
-    </div>
+    <div class="max-w-2xl space-y-10 divide-y divide-white/10">
+        <div class="pt-2">
+            @include('profile.partials.update-profile-information-form')
+        </div>
 
-    <div class="border border-red-200 rounded-lg p-6 bg-white">
-      @include('profile.partials.delete-user-form')
+        <div class="pt-8">
+            @include('profile.partials.update-password-form')
+        </div>
+
+        <div class="pt-8">
+            @include('profile.partials.delete-user-form')
+        </div>
     </div>
-  </div>
-</section>
 @endsection
