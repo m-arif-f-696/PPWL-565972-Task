@@ -6,6 +6,8 @@
 node_modules
 vendor
 public/hot
+bootstrap/cache/*.php
+!bootstrap/cache/.gitignore
 storage/logs/*.log
 tests
 *.md

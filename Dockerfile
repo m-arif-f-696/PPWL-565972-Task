@@ -33,7 +33,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-script
 COPY . .
 COPY --from=assets /app/public/build ./public/build
 
-RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/app/public \
+RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/app/public bootstrap/cache \
+    && rm -f bootstrap/cache/*.php \
+    && php artisan package:discover --ansi \
     && chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8000
