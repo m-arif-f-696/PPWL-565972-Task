@@ -187,4 +187,4 @@ Akses aplikasi melalui `http://localhost:8000` (atau `http://IP-SERVER:8000` pad
 
 ## Video UAS
 
-- Video demo & bedah kode: `<tambahkan-link-video-di-sini>`
+- Video demo & bedah kode: `https://drive.google.com/file/d/1bGjkZHvi49qLQ324zEKFkMRTnehEuKUp/view?usp=sharing`
