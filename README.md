@@ -183,7 +183,7 @@ docker compose ps
 docker compose exec app php artisan db:seed
 ```
 
-Akses aplikasi melalui `http://localhost:8000` (atau `http://IP-SERVER:8000` pada server praktikum).
+Akses aplikasi melalui `http://localhost:8000` (Deploy (hostinger): https://arif-porto.trpl25.com/).
 
 ## Video UAS
 
